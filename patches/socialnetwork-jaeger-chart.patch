@@ -1,0 +1,25 @@
+--- a/templates/_baseDeployment.tpl
++++ b/templates/_baseDeployment.tpl
+@@ -19,6 +19,10 @@
+       {{- if .Values.nodeName}}
+       nodeName: {{ .Values.nodeName }}
+       {{ end }}
++      {{- if .Values.nodeSelector }}
++      nodeSelector:
++        {{- toYaml .Values.nodeSelector | nindent 8 }}
++      {{- end }}
+       containers:
+       {{- with .Values.container }}
+       - name: "{{ .name }}"
+--- a/templates/_baseNginxDeployment.tpl
++++ b/templates/_baseNginxDeployment.tpl
+@@ -108,6 +108,9 @@
+ 
+       {{- if $.Values.configMaps }}
+       volumes:
++      - name: frontend-assets
++        configMap:
++          name: {{ .Release.Name }}-frontend-assets
+       - name: {{ $.Values.name }}-config
+         configMap:
+           name: {{ $.Values.name }}

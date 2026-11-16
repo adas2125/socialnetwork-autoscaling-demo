@@ -1,0 +1,27 @@
+compose-post-service:
+  replicas: 2
+  nodeSelector:
+    kubernetes.io/hostname: '${SN_APP_WORKER}'
+home-timeline-redis:
+  container:
+    imageVersion: '7.2'
+home-timeline-service:
+  replicas: 2
+  container:
+    image: adas2125/social-network-microservices
+    imageVersion: home-timeline-pipeline-fallback-20260925-213424
+nginx-thrift:
+  replicas: 12
+post-storage-service:
+  replicas: 5
+text-service:
+  nodeSelector:
+    kubernetes.io/hostname: '${SN_TEXT_WORKER}'
+user-timeline-mongodb:
+  nodeSelector:
+    kubernetes.io/hostname: '${SN_USER_TIMELINE_MONGO_WORKER}'
+user-timeline-service:
+  replicas: 2
+jaeger:
+  container:
+    imageVersion: 1.62.0

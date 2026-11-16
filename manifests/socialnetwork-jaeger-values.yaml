@@ -1,0 +1,117 @@
+compose-post-service:
+  replicas: 2
+  nodeSelector:
+    kubernetes.io/hostname: '${SN_APP_WORKER}'
+home-timeline-redis:
+  container:
+    imageVersion: '7.2'
+    image: library/redis
+home-timeline-service:
+  replicas: 2
+nginx-thrift:
+  replicas: 12
+  initContainer:
+    args:
+    - -c
+    - >-
+      set -e && mkdir -p /DeathStarBench && tar -xzf /frontend-assets/frontend-assets.tgz -C /DeathStarBench
+      && cp -r /DeathStarBench/socialNetwork/gen-lua/* /gen-lua/ && cp -r /DeathStarBench/socialNetwork/docker/openresty-thrift/lua-thrift/*
+      /lua-thrift/ && cp -r /DeathStarBench/socialNetwork/nginx-web-server/lua-scripts/* /lua-scripts/
+      && cp -r /DeathStarBench/socialNetwork/nginx-web-server/pages/* /pages/ && cp /DeathStarBench/socialNetwork/keys/*
+      /keys/
+    volumeMounts:
+    - name: lua-scripts
+      mountPath: /lua-scripts
+    - name: lua-thrift
+      mountPath: /lua-thrift
+    - name: pages
+      mountPath: /pages
+    - name: gen-lua
+      mountPath: /gen-lua
+    - name: keys
+      mountPath: /keys
+    - name: frontend-assets
+      mountPath: /frontend-assets
+post-storage-service:
+  replicas: 5
+text-service:
+  nodeSelector:
+    kubernetes.io/hostname: '${SN_TEXT_WORKER}'
+user-timeline-mongodb:
+  nodeSelector:
+    kubernetes.io/hostname: '${SN_USER_TIMELINE_MONGO_WORKER}'
+  container:
+    image: library/mongo
+    imageVersion: 4.4.6
+user-timeline-service:
+  replicas: 2
+jaeger:
+  container:
+    imageVersion: 1.62.0
+global:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits: null
+  imagePullPolicy: IfNotPresent
+  jaeger:
+    disabled: false
+    samplerType: probabilistic
+    samplerParam: 0.1
+media-memcached:
+  container:
+    image: library/memcached
+    imageVersion: 1.6.7
+media-mongodb:
+  container:
+    image: library/mongo
+    imageVersion: 4.4.6
+post-storage-memcached:
+  container:
+    image: library/memcached
+    imageVersion: 1.6.7
+post-storage-mongodb:
+  container:
+    image: library/mongo
+    imageVersion: 4.4.6
+social-graph-mongodb:
+  container:
+    image: library/mongo
+    imageVersion: 4.4.6
+social-graph-redis:
+  container:
+    image: library/redis
+    imageVersion: 6.2.4
+url-shorten-memcached:
+  container:
+    image: library/memcached
+    imageVersion: 1.6.7
+url-shorten-mongodb:
+  container:
+    image: library/mongo
+    imageVersion: 4.4.6
+user-memcached:
+  container:
+    image: library/memcached
+    imageVersion: 1.6.7
+user-mongodb:
+  container:
+    image: library/mongo
+    imageVersion: 4.4.6
+user-timeline-redis:
+  container:
+    image: library/redis
+    imageVersion: 6.2.4
+media-frontend:
+  initContainer:
+    args:
+    - -c
+    - >-
+      set -e && mkdir -p /DeathStarBench && tar -xzf /frontend-assets/frontend-assets.tgz -C /DeathStarBench
+      && cp -r /DeathStarBench/socialNetwork/media-frontend/lua-scripts/* /lua-scripts/
+    volumeMounts:
+    - name: lua-scripts
+      mountPath: /lua-scripts
+    - name: frontend-assets
+      mountPath: /frontend-assets

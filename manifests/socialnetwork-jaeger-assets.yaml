@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-frontend-assets
+  namespace: {{ .Release.Namespace }}
+binaryData:
+  frontend-assets.tgz: {{ .Files.Get "files/frontend-assets.tgz" | b64enc | quote }}

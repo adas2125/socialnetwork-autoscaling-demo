@@ -1,0 +1,37 @@
+diff --git a/socialNetwork/helm-chart/socialnetwork/templates/_baseDeployment.tpl b/socialNetwork/helm-chart/socialnetwork/templates/_baseDeployment.tpl
+--- a/socialNetwork/helm-chart/socialnetwork/templates/_baseDeployment.tpl
++++ b/socialNetwork/helm-chart/socialnetwork/templates/_baseDeployment.tpl
+@@ -19,6 +19,10 @@
+       {{- if .Values.nodeName}}
+       nodeName: {{ .Values.nodeName }}
+       {{ end }}
++      {{- if .Values.nodeSelector }}
++      nodeSelector:
++        {{- toYaml .Values.nodeSelector | nindent 8 }}
++      {{- end }}
+       containers:
+       {{- with .Values.container }}
+       - name: "{{ .name }}"
+diff --git a/socialNetwork/helm-chart/socialnetwork/templates/configs/redis/redis.tpl b/socialNetwork/helm-chart/socialnetwork/templates/configs/redis/redis.tpl
+--- a/socialNetwork/helm-chart/socialnetwork/templates/configs/redis/redis.tpl
++++ b/socialNetwork/helm-chart/socialnetwork/templates/configs/redis/redis.tpl
+@@ -1,4 +1,6 @@
+ {{- define "socialnetwork.templates.redis.redis.conf"  }}
++save ""
++appendonly no
+ io-threads 8
+ io-threads-do-reads yes
+ port 6379
+diff --git a/socialNetwork/helm-chart/socialnetwork/values.yaml b/socialNetwork/helm-chart/socialnetwork/values.yaml
+--- a/socialNetwork/helm-chart/socialnetwork/values.yaml
++++ b/socialNetwork/helm-chart/socialnetwork/values.yaml
+@@ -6,9 +6,6 @@
+     targetMemoryUtilizationPercentage: '60'
+     targetCPUUtilizationPercentage: '60'
+   resources:
+-    limits:
+-      cpu: 100m
+-      memory: 128Mi
+     requests:
+       cpu: 100m
+       memory: 128Mi

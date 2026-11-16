@@ -1,0 +1,8 @@
+# Publish only the inputs needed by scripts/plot-sn-jaeger.py.
+# Keep generated charts, frontend archives, placement, and other raw artifacts local.
+/results/sn-knee/jaeger-sweep/**
+!/results/sn-knee/jaeger-sweep/**/
+!/results/sn-knee/jaeger-sweep/run-*/_adjusted_cpu.txt
+!/results/sn-knee/jaeger-sweep/run-*/sweep/rate-*/wrk.txt
+!/results/sn-knee/jaeger-sweep/run-*/sweep/rate-*/window-us.txt
+!/results/sn-knee/jaeger-sweep/run-*/sweep/rate-*/_adjusted_traces_v2.json
