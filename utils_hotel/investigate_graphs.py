@@ -1,58 +1,55 @@
+"""Inspect the source graphs and share the demo's author selection with the initializer."""
+import os
 import random
 from collections import defaultdict
 from pathlib import Path
 
-SOURCE = Path("~/DeathStar2Bench").expanduser() / 'socialNetwork'
+SOURCE = Path(os.environ.get("SN_SOURCE_ROOT", "~/DeathStar2Bench")).expanduser() / "socialNetwork"
 
-def load_graph(graph_name, *, sample_authors=False):
-    graph_dir = SOURCE / 'datasets/social-graph' / graph_name
-    with (graph_dir / f'{graph_name}.nodes').open() as graph:
-        num_users = int(graph.readline())
 
+def read_neighbors(path):
     neighbors = defaultdict(set)
-
-    with (graph_dir / f'{graph_name}.edges').open() as graph:
+    with path.open() as graph:
         for line in graph:
             left, right = map(int, line.split())
             if left != right:
                 neighbors[left].add(right)
                 neighbors[right].add(left)
+    return neighbors
 
-    print(f"Loaded {num_users} users")
-    authors = range(num_users)
-    if sample_authors:
-        # filter users by follower count
-        candidates = sorted(user for user, followers in neighbors.items()
-                            if 501 <= len(followers) <= 1000)
-        print(f"Found {len(candidates)} users with 501-1000 followers")
 
-        # selecting 16 authors at random with a fixed seed for reproducibility
-        authors = sorted(random.Random(1).sample(candidates, 16))
-        average_author_degree = sum(len(neighbors[author]) for author in authors) / len(authors)
-        print(f"Average degree of sampled authors: {average_author_degree}")
+def select_authors(neighbors):
+    """Use a stable ordering and fixed seed to reproduce the original 16 authors."""
+    candidates = sorted(user for user, followers in neighbors.items()
+                        if 501 <= len(followers) <= 1000)
+    return sorted(random.Random(1).sample(candidates, 16))
 
-    # smaller id is put first
+
+def subgraph(neighbors, authors):
+    # The initializer creates both directions, so include each pair only once.
     edges = {(min(author, follower), max(author, follower))
              for author in authors for follower in neighbors.get(author, ())}
-
-    # distinct authors and their neighbors
     users = sorted(set(authors) | {user for edge in edges for user in edge})
-
-    # reunumbers the users
     ids = {user: index for index, user in enumerate(users)}
-
     return users, edges, ids
 
 
-if __name__ == '__main__':
-    print("ego-twitter graph:")
-    users, edges, ids = load_graph('ego-twitter', sample_authors=True)
-    print(f"Total users: {len(users)}")
-    print(f"Total edges: {len(edges)}")
-    print(f"Average degree of all returned users: {2 * len(edges) / len(users)}")
+def load_graph(graph_name, *, sample_authors=False):
+    graph_dir = SOURCE / "datasets/social-graph" / graph_name
+    with (graph_dir / f"{graph_name}.nodes").open() as nodes:
+        num_users = int(nodes.readline())
+    neighbors = read_neighbors(graph_dir / f"{graph_name}.edges")
+    authors = select_authors(neighbors) if sample_authors else range(num_users)
+    if sample_authors:
+        average = sum(len(neighbors[user]) for user in authors) / len(authors)
+        print(f"Mean followers per sampled author: {average}")
+    return subgraph(neighbors, authors)
 
-    print(f"Reed98 graph:")
-    users, edges, ids = load_graph("socfb-Reed98")
-    print(f"Total users: {len(users)}")
-    print(f"Total edges: {len(edges)}")
-    print(f"Average degree of all returned users: {2 * len(edges) / len(users)}")
+
+if __name__ == "__main__":
+    for label, graph, sample in [("ego-twitter", "ego-twitter", True), ("Reed98", "socfb-Reed98", False)]:
+        print(f"{label} graph:")
+        users, edges, ids = load_graph(graph, sample_authors=sample)
+        print(f"Total users: {len(users)}")
+        print(f"Total edges: {len(edges)}")
+        print(f"Average degree of all returned users: {2 * len(edges) / len(users)}")
