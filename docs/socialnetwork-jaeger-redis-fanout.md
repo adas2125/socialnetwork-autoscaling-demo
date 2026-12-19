@@ -45,7 +45,7 @@ python3 utils_hotel/investigate_graphs.py
 We adapted [`compose-post.lua`, lines 32–81](../../DeathStar2Bench/socialNetwork/wrk2/scripts/social-network/compose-post.lua#L32-L81) for this experiment. Our `compose-fanout.lua` script in [section 3](#3-initialize-the-workload) (lines 284–297) chooses one of the 16 authors uniformly at random for each request and uses the same text without mentions, URLs or media.
 
 1. wrk2 sends `POST /wrk2-api/post/compose` to NGINX.
-2. NGINX loads `wrk2-api/post/compose.lua` as `client` and calls `client.ComposePost()` ([`nginx.tpl`, lines 419–424](../DeathStarBench/socialNetwork/helm-chart/socialnetwork/templates/configs/nginx/nginx.tpl#L419-L424)). The module defines `_M.ComposePost()` ([`compose.lua`, line 11](../../DeathStar2Bench/socialNetwork/nginx-web-server/lua-scripts/wrk2-api/post/compose.lua#L11)) and returns `_M` ([`compose.lua`, line 78](../../DeathStar2Bench/socialNetwork/nginx-web-server/lua-scripts/wrk2-api/post/compose.lua#L78)).
+2. NGINX loads `wrk2-api/post/compose.lua` as `client` and calls `client.ComposePost()` ([`nginx.tpl`, lines 419–424](https://github.com/delimitrou/DeathStarBench/blob/6ecb09706140f8730b5385c08f1386c654c3c526/socialNetwork/helm-chart/socialnetwork/templates/configs/nginx/nginx.tpl#L419-L424)). The module defines `_M.ComposePost()` ([`compose.lua`, line 11](../../DeathStar2Bench/socialNetwork/nginx-web-server/lua-scripts/wrk2-api/post/compose.lua#L11)) and returns `_M` ([`compose.lua`, line 78](../../DeathStar2Bench/socialNetwork/nginx-web-server/lua-scripts/wrk2-api/post/compose.lua#L78)).
 3. For our text-only posts, the handler starts the `compose_post_client` span on line 43 and sends the `ComposePost` Thrift RPC to `compose-post-service:9090` on line 54 ([`compose.lua`, lines 40–57](../../DeathStar2Bench/socialNetwork/nginx-web-server/lua-scripts/wrk2-api/post/compose.lua#L40-L57)).
 
 ##### How ComposePost stores a post
@@ -177,7 +177,7 @@ h install kps kube-prometheus-stack \
   --wait --timeout 20m
 ```
 
-Install the [FoxTrot operator](../redis-foxtrot-autoscaler/operator.yaml) if absent.
+Install the [FoxTrot operator](https://github.com/SatyamS17/redis-foxtrot-autoscaler/blob/6e85a07a2fc4434d1e7f3b2cc74a85e641242668/operator.yaml) if absent.
 
 ```bash
 k wait --for=condition=Established crd/servicemonitors.monitoring.coreos.com --timeout=2m &&
@@ -377,7 +377,7 @@ bash scripts/run-sn-fanout-sweep.sh ram-4
 
 Run this after [section 7](#7-switch-to-four-active-masters) with `k` and `SN_RESULTS` from [section 1](socialnetwork-jaeger-redis-fanout.md#1-install-the-tools-and-set-up-the-terminals).
 
-The query reads container CPU in cores. For FoxTrot it selects historical masters and excludes the [standby pair](../redis-foxtrot-autoscaler/internal/controller/rediscluster_controller.go#L552-L563). Each complete response goes in `$SN_RESULTS/prometheus/<trial>.json`.
+The query reads container CPU in cores. For FoxTrot it selects historical masters and excludes the [standby pair](https://github.com/SatyamS17/redis-foxtrot-autoscaler/blob/6e85a07a2fc4434d1e7f3b2cc74a85e641242668/internal/controller/rediscluster_controller.go#L552-L563). Each complete response goes in `$SN_RESULTS/prometheus/<trial>.json`.
 
 ```bash
 (
