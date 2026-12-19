@@ -422,14 +422,6 @@ The query reads container CPU in cores. For FoxTrot it selects historical master
 )
 ```
 
-A complete sweep yields 27 files. The [plotter](../scripts/plot-sn-fanout-cpu.py) shows total CPU and the busiest master's average CPU for each trial.
-
-```bash
-/usr/bin/python3 scripts/plot-sn-fanout-cpu.py --results "$SN_RESULTS"
-```
-
-The figure goes to `plots/sn-fanout/<results-directory-name>/06-redis-cpu.png`.
-
 ## 9. Saving other relevant information
 To save placement across configurations
 
@@ -480,7 +472,7 @@ The four PNGs go to `plots/sn-fanout/<results-directory-name>/`.
 | `03-span-latency.png` | Median trial p50 and p95 for each Jaeger operation. Nested spans overlap. |
 | `04-trace-breakdown.png` | Time spent in each stage for typical and slow compose RPCs |
 | `05-redis-tail.png` | Fraction of sampled home Redis client spans at or above each duration |
-| `06-redis-cpu.png` | Shows the busiest worker and average CPU across each run for configs tested |
+| `06-cpu.png` | Shows the busiest worker and average CPU across each run for configs tested |
 
 
 ## 11. Clean up
@@ -545,7 +537,7 @@ Each curve represents one trial. At any duration on the horizontal axis, the ver
 
 Each bar uses a 60-second CPU average from Prometheus. The top panel sums CPU across active masters. The bottom panel shows the busiest master. The Redis servers had no CPU limits. Their average CPU usage suggests that sustained CPU saturation was unlikely.
 
-![Total CPU across active Redis masters and CPU on the busiest master in each trial](../plots/sn-fanout/jaeger-fanout-high-rps/06-redis-cpu.png)
+![Total CPU across active Redis masters and CPU on the busiest master in each trial](../plots/sn-fanout/jaeger-fanout-high-rps/06-cpu.png)
 
 **Placement limitation.** The load generator shared a worker with standalone Redis and, in the four-master configuration, with one active Redis master. Placement may have affected network latency and resource contention, but I do not think this overturns our results.
 
