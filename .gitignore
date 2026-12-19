@@ -6,3 +6,11 @@
 !/results/sn-knee/jaeger-sweep/run-*/sweep/rate-*/wrk.txt
 !/results/sn-knee/jaeger-sweep/run-*/sweep/rate-*/window-us.txt
 !/results/sn-knee/jaeger-sweep/run-*/sweep/rate-*/_adjusted_traces_v2.json
+
+# Local charts include keys. Raw fan-out data includes worker identifiers.
+/results/sn-knee/jaeger-fanout*/
+/plots/sn-fanout/
+/scripts/__pycache__/
+
+# Other local files
+short_memo.txt
