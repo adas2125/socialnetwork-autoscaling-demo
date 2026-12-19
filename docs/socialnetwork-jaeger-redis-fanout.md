@@ -257,7 +257,7 @@ Run this **once on the fresh deployment**. It creates users and follows through 
 bash scripts/sn-fanout-ram.sh seed
 ```
 
-The [initializer](../scripts/init-sn-fanout-graph.py) uses the same author selection as the graph analysis. It keeps `$SN_RESULTS/authors.tsv` and discards the temporary graph files. The command stops if any of the 16 follower counts differ. You can now stop the NGINX forward as shown in [section 9](#9-pause-recover-or-clean-up).
+The [initializer](../scripts/init-sn-fanout-graph.py) uses the same author selection as the graph analysis. It keeps `$SN_RESULTS/authors.tsv` and discards the temporary graph files. The command stops if any of the 16 follower counts differ.
 
 Create the wrk2 pod on the selected load worker.
 
@@ -375,7 +375,7 @@ bash scripts/run-sn-fanout-sweep.sh ram-4
 
 ## 8. Extract home-timeline Redis CPU from Prometheus
 
-Run this after [section 8](socialnetwork-jaeger-redis-fanout.md#8-plot-and-interpret-the-comparison) with `k` and `SN_RESULTS` from [section 1](socialnetwork-jaeger-redis-fanout.md#1-install-the-tools-and-set-up-the-terminals).
+Run this after [section 7](#7-switch-to-four-active-masters) with `k` and `SN_RESULTS` from [section 1](socialnetwork-jaeger-redis-fanout.md#1-install-the-tools-and-set-up-the-terminals).
 
 The query reads container CPU in cores. For FoxTrot it selects historical masters and excludes the [standby pair](../redis-foxtrot-autoscaler/internal/controller/rediscluster_controller.go#L552-L563). Each complete response goes in `$SN_RESULTS/prometheus/<trial>.json`.
 
@@ -464,7 +464,7 @@ To save placement across configurations
 
 For each rate and configuration, the table shows three-trial medians for HTTP p99, total CPU cores used by active Redis masters and CPU utilization on the busiest worker hosting a master.
 
-The four PNGs go to `plots/sn-fanout/<results-directory-name>/`.
+The five PNGs go to `plots/sn-fanout/<results-directory-name>/`.
 
 | Figure | What it shows |
 | --- | --- |
@@ -472,7 +472,7 @@ The four PNGs go to `plots/sn-fanout/<results-directory-name>/`.
 | `03-span-latency.png` | Median trial p50 and p95 for each Jaeger operation. Nested spans overlap. |
 | `04-trace-breakdown.png` | Time spent in each stage for typical and slow compose RPCs |
 | `05-redis-tail.png` | Fraction of sampled home Redis client spans at or above each duration |
-| `06-cpu.png` | Shows the busiest worker and average CPU across each run for configs tested |
+| `06-cpu.png` | Mean CPU usage per trial across all active Redis masters combined and on the busiest Redis master |
 
 
 ## 11. Clean up
