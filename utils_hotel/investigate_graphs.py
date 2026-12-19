@@ -47,7 +47,7 @@ def load_graph(graph_name, *, sample_authors=False):
 
 
 if __name__ == "__main__":
-    for label, graph, sample in [("ego-twitter", "ego-twitter", True), ("Reed98", "socfb-Reed98", False)]:
+    for label, graph, sample in [("ego-twitter", "ego-twitter", True), ("Reed98", "socfb-Reed98", False), ("ego-twitter-full", "ego-twitter", False)]:
         print(f"{label} graph:")
         users, edges, ids = load_graph(graph, sample_authors=sample)
         print(f"Total users: {len(users)}")
