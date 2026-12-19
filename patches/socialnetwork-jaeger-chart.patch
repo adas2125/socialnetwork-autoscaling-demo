@@ -1,6 +1,17 @@
 --- a/templates/_baseDeployment.tpl
 +++ b/templates/_baseDeployment.tpl
-@@ -19,6 +19,10 @@
+@@ -12,13 +12,21 @@
+       service: {{ .Values.name }}
+   template:
+     metadata:
++      {{- if and (eq .Values.name "home-timeline-service") .Values.global.redis.homeTimelineAddress }}
++      annotations:
++        socialnetwork.io/home-redis: {{ .Values.global.redis.homeTimelineAddress | quote }}
++      {{- end }}
+       labels:
+         service: {{ .Values.name }}
+         app: {{ .Values.name }}
+     spec:
        {{- if .Values.nodeName}}
        nodeName: {{ .Values.nodeName }}
        {{ end }}
@@ -23,3 +34,32 @@
        - name: {{ $.Values.name }}-config
          configMap:
            name: {{ $.Values.name }}
+--- a/Chart.yaml
++++ b/Chart.yaml
+@@ -11,5 +11,5 @@
+   - name: home-timeline-redis
+     version: 0.1.0
+-    condition: global.redis.standalone.enabled
++    condition: global.redis.homeTimelineBundled,global.redis.standalone.enabled
+   - name: home-timeline-service
+     version: 0.1.0
+--- a/templates/configs/other/service-config.tpl
++++ b/templates/configs/other/service-config.tpl
+@@ -54,10 +54,15 @@
++    {{- $redis := .Values.global.redis }}
++    {{- $external := and (eq .Values.name "home-timeline-service") (hasKey $redis "homeTimelineBundled") (not $redis.homeTimelineBundled) }}
++    {{- if and $external (or $redis.cluster.enabled $redis.replication.enabled (not $redis.standalone.enabled)) }}
++    {{- fail "External home-timeline Redis requires standalone social-graph and user-timeline Redis" }}
++    {{- end }}
+     "home-timeline-redis": {
+-      "addr": {{ ternary (include "redis-cluster.connection" . | trim) "home-timeline-redis" .Values.global.redis.cluster.enabled | quote}},
++      "addr": {{ if $external }}{{ required "Set global.redis.homeTimelineAddress" $redis.homeTimelineAddress | quote }}{{ else }}{{ ternary (include "redis-cluster.connection" . | trim) "home-timeline-redis" $redis.cluster.enabled | quote }}{{ end }},
+       "port": 6379,
+       "connections": 512,
+       "timeout_ms": 10000,
+       "keepalive_ms": 10000,
+-      "use_cluster": {{ ternary 1 0 .Values.global.redis.cluster.enabled}},
++      "use_cluster": {{ ternary 1 0 (or $external $redis.cluster.enabled) }},
+       "use_replica": {{ ternary 1 0 .Values.global.redis.replication.enabled}}
+     },
+     "compose-post-service": {
