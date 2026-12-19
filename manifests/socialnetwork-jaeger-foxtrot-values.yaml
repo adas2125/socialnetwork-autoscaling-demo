@@ -1,0 +1,10 @@
+# Layer over the rendered Jaeger values. Supply the headless Service with --set-string.
+global:
+  redis:
+    homeTimelineBundled: false
+    standalone:
+      enabled: true
+    cluster:
+      enabled: false
+    replication:
+      enabled: false

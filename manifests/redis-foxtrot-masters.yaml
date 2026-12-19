@@ -1,0 +1,22 @@
+apiVersion: cache.example.com/v1
+kind: RedisCluster
+metadata:
+  name: redis-cluster
+  namespace: sn-redis-ram-${MASTERS}
+spec:
+  # FoxTrot adds a standby pair above these slot-owning masters.
+  masters: ${MASTERS}
+  minMasters: ${MASTERS}
+  replicasPerMaster: 1
+  redisVersion: "7.2"
+  autoScaleEnabled: false
+  existingCluster: false
+  manageStatefulSet: true
+  cpuThreshold: 60
+  cpuThresholdLow: 20
+  memoryThreshold: 70
+  memoryThresholdLow: 30
+  reshardTimeoutSeconds: 600
+  scaleCooldownSeconds: 120
+  prometheusURL: http://prometheus-operated.monitoring.svc:9090
+  metricsQueryInterval: 15
